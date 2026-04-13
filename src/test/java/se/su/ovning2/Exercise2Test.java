@@ -279,7 +279,7 @@ class Exercise2Test {
 
   @Test
   @Order(90)
-  @DisplayName("Testar att numberOfArtists ger rätt svar.")
+  @DisplayName("Testar att F ger rätt svar.")
   void testNumberOfArtists() {
     var actual = sut.numberOfArtists();
     assertEquals(289, actual, "Fel antal artister.");
