@@ -37,17 +37,17 @@ public class Searcher implements SearchOperations {
 
   @Override
   public long numberOfArtists() {
-    return (long) recordingByArtist.size();
+    return recordingByArtist.size();
   }
 
   @Override
   public long numberOfGenres() {
-    return (long) getGenres().size();
+    return getGenres().size();
   }
 
   @Override
   public long numberOfTitles() {
-    return (long) recordingByName.size();
+    return recordingByName.size();
   }
 
   @Override
