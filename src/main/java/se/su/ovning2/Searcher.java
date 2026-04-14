@@ -6,10 +6,10 @@ import java.util.stream.Collectors;
 public class Searcher implements SearchOperations {
 
   private final Map<String, Recording> recordingByName = new HashMap<>();
-  private final SortedMap<Integer, Set<Recording>> recordingByYear = new TreeMap<>();;
-  private final Map<String, Set<Recording>> recordingByArtist = new HashMap<>();;
+  private final SortedMap<Integer, Set<Recording>> recordingByYear = new TreeMap<>();
+  private final Map<String, Set<Recording>> recordingByArtist = new HashMap<>();
   private final Map<String, Set<Recording>> recordingByGenre = new HashMap<>();
-  private final HashSet<Recording> existingRecordings = new HashSet<>();;
+  private final HashSet<Recording> existingRecordings = new HashSet<>();
 
 
   public Searcher(Collection<Recording> data) {
