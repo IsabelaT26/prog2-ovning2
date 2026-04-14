@@ -3,60 +3,41 @@ package se.su.ovning2;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static java.util.stream.Collectors.toSet;
-
 public class Searcher implements SearchOperations {
 
-  private Collection<String> artists;
-  private Collection<String> genres;
-  private Collection<String> titles;
-  private Map<String, Recording> recordingByName;
-  private SortedMap<Integer, Set<Recording>> recordingByYear;
-  private Map<String, Set<Recording>> recordingByArtist;
-  private Map<Collection<String>, Set<Recording>> recordingByGenre;
-  private HashSet<Recording> searchableRecordings;
+  private final Map<String, Recording> recordingByName = new HashMap<>();
+  private final SortedMap<Integer, Set<Recording>> recordingByYear = new TreeMap<>();;
+  private final Map<String, Set<Recording>> recordingByArtist = new HashMap<>();;
+  private final Map<String, Set<Recording>> recordingByGenre = new HashMap<>();
+  private final HashSet<Recording> existingRecordings = new HashSet<>();;
 
 
   public Searcher(Collection<Recording> data) {
+    for (Recording recording : data) {
+      existingRecordings.add(recording);
 
-    Collection<Recording> recordings = data;
-    this.searchableRecordings = new HashSet<>(data);
+      recordingByName.putIfAbsent(recording.getTitle(), recording);
 
-    this.artists =recordings.stream()
-            .map(Recording::getArtist)
-            .collect(toSet());
-    this.genres = recordings.stream()
-            .flatMap(recording -> recording.getGenre().stream())
-            .collect(toSet());
-    this.titles = recordings.stream()
-            .map(Recording::getTitle)
-            .collect(toSet());
-    this.recordingByName = recordings.stream()
-            .collect(Collectors.toMap(
-                    Recording::getTitle,
-                    recording -> recording,
-                    (existing, replacement) -> existing
-            ));
-    this.recordingByYear = recordings.stream()
-            .collect(Collectors.groupingBy(
-                    Recording::getYear,
-                    TreeMap::new,
-                    Collectors.toSet()
-            ));
+      recordingByYear
+              .computeIfAbsent(recording.getYear(), k -> new HashSet<>())
+              .add(recording);
 
-    this.recordingByArtist = recordings.stream()
-            .collect(Collectors.groupingBy(Recording::getArtist,
-                    Collectors.toSet()));
+      recordingByArtist
+              .computeIfAbsent(recording.getArtist(), k -> new HashSet<>())
+              .add(recording);
 
-    this.recordingByGenre = recordings.stream()
-            .collect(Collectors.groupingBy(Recording::getGenre,
-                    Collectors.toSet()));
+      for (String genre : recording.getGenre()) {
+        recordingByGenre
+                .computeIfAbsent(genre, k -> new HashSet<>())
+                .add(recording);
+      }
+    }
   }
 
 
   @Override
   public long numberOfArtists() {
-    return (long) artists.size();
+    return (long) recordingByArtist.size();
   }
 
   @Override
@@ -66,22 +47,23 @@ public class Searcher implements SearchOperations {
 
   @Override
   public long numberOfTitles() {
-    return (long) titles.size();
+    return (long) recordingByName.size();
   }
 
   @Override
   public boolean doesArtistExist(String name) {
-    return artists.contains(name);
+    return recordingByArtist.containsKey(name);
   }
 
   @Override
   public Collection<String> getGenres() {
+    Collection<String> genres = recordingByGenre.keySet();
     return Collections.unmodifiableCollection(genres);
   }
 
   @Override
   public Recording getRecordingByName(String title) {
-    return (Recording) recordingByName.get(title);
+    return recordingByName.get(title);
   }
 
   @Override
@@ -107,11 +89,7 @@ public class Searcher implements SearchOperations {
 
   @Override
   public Collection<Recording> getRecordingsByGenre(String genre) {
-    return recordingByGenre.entrySet().stream()
-            .filter(entry -> entry.getKey().contains(genre))
-            .map(Map.Entry::getValue)
-            .flatMap(Collection::stream)
-            .collect(Collectors.toUnmodifiableSet());
+    return Collections.unmodifiableSet(recordingByGenre.getOrDefault(genre, Set.of()));
   }
 
   @Override
@@ -124,8 +102,8 @@ public class Searcher implements SearchOperations {
 
   @Override
   public Collection<Recording> offerHasNewRecordings(Collection<Recording> offered) {
-    Collection<Recording> copyOfOffered = new HashSet<>(offered);
-    copyOfOffered.removeAll(searchableRecordings);
-    return Collections.unmodifiableCollection(copyOfOffered);
+    Collection<Recording> missing = new HashSet<>(offered);
+    missing.removeAll(existingRecordings);
+    return Collections.unmodifiableCollection(missing);
   }
 }
